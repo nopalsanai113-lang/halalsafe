@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>HalalSafe</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><style>
+:root{
+  /* Layout: a phone-first app column. Header, scrolling screen, bottom tab bar. Green = halal, blue = BPOM info, amber = unverified, red = problem. */
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --bg:#f4f7f5; --surface:#ffffff; --ink:#10261e; --muted:#53655d; --line:#dde6e0; --tint:#e9f0ec;
+  --brand:#0f6b50; --brand-ink:#0f6b50; --on-brand:#ffffff;
+  --ok-soft:#e0efe6; --ok-ink:#0b5a42; --ok:#0f6b50;
+  --info-soft:#e2ecf7; --info-ink:#1f5a9c;
+  --warn:#b8741a; --warn-soft:#fdf0c6; --warn-ink:#6b4300;
+  --bad:#b3261e; --bad-soft:#fbe1de; --bad-ink:#a3221a;
+  --on-solid:#ffffff; --scan-bg:#0b1511;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1512; --surface:#14211b; --ink:#e6f0eb; --muted:#9db2a8; --line:#263a31; --tint:#101c17;
+    --brand:#1a7d5e; --brand-ink:#5fd0a5;
+    --ok-soft:#163a2d; --ok-ink:#7fe0b8; --ok:#3fbf92;
+    --info-soft:#162a40; --info-ink:#86b8f0;
+    --warn:#e0a23a; --warn-soft:#3a2d0f; --warn-ink:#f2c872;
+    --bad:#e5675d; --bad-soft:#3e1b18; --bad-ink:#f5a198;
+    --on-solid:#0c1512; --scan-bg:#050b08; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1512; --surface:#14211b; --ink:#e6f0eb; --muted:#9db2a8; --line:#263a31; --tint:#101c17;
+  --brand:#1a7d5e; --brand-ink:#5fd0a5;
+  --ok-soft:#163a2d; --ok-ink:#7fe0b8; --ok:#3fbf92;
+  --info-soft:#162a40; --info-ink:#86b8f0;
+  --warn:#e0a23a; --warn-soft:#3a2d0f; --warn-ink:#f2c872;
+  --bad:#e5675d; --bad-soft:#3e1b18; --bad-ink:#f5a198;
+  --on-solid:#0c1512; --scan-bg:#050b08; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--brand-ink)}
+:focus-visible{outline:3px solid var(--info-ink);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.logo-wrap{display:flex;flex-direction:column;line-height:1.15}.logo-wrap small{font-size:.65rem;font-weight:600;letter-spacing:.04em;color:var(--muted);margin-left:39px;margin-top:-2px}
+.logo svg{width:30px;height:30px}
+.chip{font-size:.7rem;font-weight:700;border:1px solid var(--line);background:var(--tint);color:var(--muted);padding:3px 10px;border-radius:999px}
+#screen{flex:1;min-height:0;overflow-y:auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px));overscroll-behavior:contain}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{background:none;border:0;padding:9px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer}
+.tabbar button .ic{width:23px;height:23px}
+.tabbar button.on{color:var(--brand-ink);font-weight:800}
+h2.h{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px;text-wrap:balance}
+h3.s{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.muted{color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:999px;padding:13px 20px;font-weight:700;font-size:.95rem;text-decoration:none;border:2px solid transparent;cursor:pointer;line-height:1.2;margin-bottom:10px;position:relative}
+.btn-p{background:var(--brand);color:var(--on-brand)}
+.btn-o{border-color:var(--brand);color:var(--brand-ink);background:transparent}
+.btn-d{border-color:var(--bad);color:var(--bad-ink);background:transparent}
+.btn-s{width:auto;padding:8px 16px;font-size:.85rem;margin:0}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--brand-ink);font-weight:700;cursor:pointer;padding:6px 0}
+.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;display:block;margin-bottom:12px}
+.field::placeholder{color:var(--muted);opacity:.8}
+textarea.field{min-height:88px;resize:vertical}
+label.fl{display:block;font-weight:700;font-size:.88rem;margin-bottom:6px}
+.sub{font-size:.78rem;color:var(--muted);margin:-6px 0 12px}
+.msg{font-size:.85rem;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:var(--bad-ink);background:var(--bad-soft)}
+.msg.info{color:var(--info-ink);background:var(--info-soft)}
+.msg.good{color:var(--ok-ink);background:var(--ok-soft)}
+.pg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.iconbtn{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;flex:none}
+.hero{background:var(--brand);color:var(--on-brand);border-radius:24px;padding:20px;margin-bottom:6px}
+.hero h2{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px;color:#fff}
+.hero p{font-size:.9rem;color:#d3f2e5;margin-bottom:16px}
+.hero .btn{background:#fff;color:#0f6b50;margin:0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.quick button{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+.quick button .ic{color:var(--brand-ink);width:24px;height:24px}
+.quick button span{font-size:.75rem;font-weight:500;color:var(--muted)}
+.klik-m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.klik-m div{background:var(--info-soft);color:var(--info-ink);border-radius:14px;padding:10px 2px;text-align:center}
+.klik-m b{display:block;font-size:1.3rem;line-height:1.1}
+.klik-m span{font-size:.68rem;font-weight:600}
+.plist{display:flex;flex-direction:column;gap:10px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer}
+.prow:hover{border-color:var(--brand)}
+.prow .mid{flex:1;min-width:0}
+.prow .mid b{display:block;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.prow .mid span{font-size:.78rem;color:var(--muted)}
+.tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.pi.ok{background:var(--ok-soft);color:var(--ok-ink)}.pi.warn{background:var(--warn-soft);color:var(--warn-ink)}.pi.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok-ink)}.tag.warn{background:var(--warn-soft);color:var(--warn-ink)}.tag.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.vf{position:relative;width:100%;aspect-ratio:1/1;border-radius:24px;background:var(--scan-bg);overflow:hidden;color:#d8f3e7;display:grid;place-items:center;margin-bottom:12px}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.vf .frame{position:absolute;inset:14%;border:3px solid #6ee7b7;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.vf .frame i{position:absolute;left:6%;right:6%;top:50%;height:2px;background:#6ee7b7;box-shadow:0 0 12px 2px rgba(110,231,183,.8);animation:sw 2.4s ease-in-out infinite alternate}
+@keyframes sw{from{top:22%}to{top:78%}}
+.vf .idle{position:relative;text-align:center;padding:20px;font-size:.9rem}
+.vf .idle .ic{width:46px;height:46px;margin-bottom:10px;stroke-width:1.5}
+.vh{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px;margin-bottom:12px}
+.banner b{display:block;font-size:.98rem;line-height:1.3}
+.banner .t{font-size:.85rem}
+.banner.ok{background:var(--ok-soft);color:var(--ok-ink)}.banner.warn{background:var(--warn-soft);color:var(--warn-ink)}.banner.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.si{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:var(--on-solid);flex:none}
+.si.warn{background:var(--warn)}.si.bad{background:var(--bad)}
+.si .ic{width:15px;height:15px;stroke-width:2.5}
+.prod-h b{display:block;font-size:1.25rem;line-height:1.2;overflow-wrap:anywhere}
+.prod-h{margin-bottom:14px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.sch{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.sch.ok{background:var(--ok-soft);color:var(--ok-ink)}.sch.warn{background:var(--warn-soft);color:var(--warn-ink)}.sch.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.sch .k{display:block;font-size:.66rem;font-weight:700;letter-spacing:.08em}
+.sch b{font-size:1rem}
+.rows{padding:6px 14px 12px}
+.rows div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:.88rem}
+.rows div span{color:var(--muted);flex:none}
+.rows div b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.rows p{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.ing{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.ing div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ing b{font-size:.92rem;overflow-wrap:anywhere}
+.ing p{font-size:.82rem;color:var(--muted);margin-top:4px}
+.chk{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.chk input{accent-color:var(--brand);width:20px;height:20px;margin:2px 0 0;flex:none}
+.chk b{display:block;font-size:.92rem}
+.chk span{font-size:.8rem;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:.8rem;color:var(--muted);margin:2px 2px 14px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;border:1px dashed var(--line);border-radius:18px}
+.radios{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.radios label{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px;font-weight:600;cursor:pointer;font-size:.9rem}
+.radios label:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.radios input{accent-color:var(--brand);width:18px;height:18px;margin:0}
+pre.rep{white-space:pre-wrap;background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:12px;font-family:inherit;font-size:.85rem;margin:0 0 12px;overflow-wrap:anywhere}
+
+/* HalalSafe 2.0 — visual refinement for the prototype */
+body{background:radial-gradient(circle at 12% 0%,#e6f4ed 0,transparent 34%),var(--bg)}
+.app{max-width:900px;box-shadow:0 18px 60px rgba(16,38,30,.08);border:1px solid var(--line);border-radius:0 0 24px 24px;overflow:hidden}
+.top{position:sticky;top:0;z-index:5;padding:16px 24px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px)}
+.chip{letter-spacing:.02em}
+#screen{padding:26px clamp(18px,4vw,42px) 34px}
+.hero{position:relative;overflow:hidden;padding:30px clamp(22px,4vw,38px);border-radius:28px;background:linear-gradient(118deg,#0b5b43 0%,#117b5a 60%,#26966c 100%);box-shadow:0 16px 34px rgba(15,107,80,.18)}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-54px;top:-100px;box-shadow:0 0 0 28px rgba(255,255,255,.045),0 0 0 58px rgba(255,255,255,.035)}
+.hero h2,.hero p,.hero .btn{position:relative;z-index:1;max-width:570px}
+.hero h2{font-size:clamp(1.65rem,4vw,2.25rem);max-width:520px}
+.hero p{max-width:540px;line-height:1.65}
+.quick button,.prow,.scard,.ing{box-shadow:0 3px 12px rgba(16,38,30,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.quick button:hover,.prow:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,38,30,.08)}
+.quick button{padding:18px;border-radius:20px}
+.field{border-radius:13px;min-height:48px}
+.btn{border-radius:14px}
+.btn-p{box-shadow:0 5px 14px rgba(15,107,80,.16)}
+.tabbar{grid-template-columns:repeat(5,1fr);padding:5px 12px max(5px,env(safe-area-inset-bottom,0px));gap:4px}
+.tabbar button{border-radius:13px;padding:10px 4px}
+.tabbar button.on{background:var(--ok-soft)}
+.lbl{margin-top:26px}
+.db-intro{background:var(--info-soft);color:var(--info-ink);padding:14px 16px;border-radius:16px;font-size:.85rem;margin-bottom:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:1.35rem;letter-spacing:-.03em}.stat span{font-size:.73rem;color:var(--muted)}
+.analysis-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.analysis-summary div{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center}
+.analysis-summary b{display:block;font-size:1.15rem}.analysis-summary span{font-size:.7rem;color:var(--muted)}
+.disclaimer{border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--warn-ink);padding:12px 14px;border-radius:0 12px 12px 0;font-size:.78rem;margin:12px 0}
+@media(min-width:700px){
+  .app{margin:22px auto;height:calc(100% - 44px);border-radius:26px}
+  .tabbar{grid-template-columns:repeat(5,minmax(100px,1fr));justify-content:center;padding:8px 18px}
+  .tabbar button{flex-direction:row;justify-content:center;gap:8px;font-size:.8rem}
+  .hero{min-height:190px;display:flex;flex-direction:column;justify-content:center}
+  .quick{gap:14px}
+}
+@media(max-width:520px){.stat-grid{grid-template-columns:repeat(3,1fr)}.stat{padding:10px}.stat b{font-size:1.1rem}}
+
+
+/* v3.0 product monitoring and backup */
+.quick button{min-height:92px}
+#screen .disclaimer{line-height:1.55}
+input[type=date].field{font:inherit;color:var(--ink)}
+
+</style></head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 32 32">
+    <path d="M15 3 25 6.6v8.2C25 20.800 21 25.500 15 28 9 25.500 5 20.800 5 14.800V6.600z" fill="var(--brand-ink)"/>
+    <path d="M10.300 14.600l3.200 3.200 5.600-6" fill="none" stroke="var(--surface)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24.500" cy="24.500" r="5.500" fill="var(--info-ink)"/>
+    <path d="M24.500 21.800v5.400M21.800 24.500h5.400" stroke="var(--surface)" stroke-width="1.600" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M12 9v6M16 9v6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h4v-6h4v6h4V10"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6.500v7M12 17.500v.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 12h4"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-9 9"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <span><span class="logo"><svg aria-hidden="true"><use href="#logo"/></svg>HalalSafe</span><span class="logo-wrap"><small>Beauty with Confidence</small></span></span>
+    <span class="chip" id="chipcount">97 kandidat · belum diverifikasi</span>
+  </header>
+  <main id="screen"></main>
+  <nav class="tabbar" id="tabbar" aria-label="Navigasi aplikasi"></nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var ic=function(n){return '<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';};
+  var $s=document.getElementById('screen'),$t=document.getElementById('tabbar');
+  var KEY='halalsafe.v1';
+  /* ---------- Supabase: isi dua nilai ini dari Project Settings > API ---------- */
+  var SB_URL='';   /* contoh: https://abcdxyz.supabase.co */
+  var SB_KEY='';   /* anon public key (aman ditaruh di sini; keamanan dijaga RLS di database) */
+  var sb=null;try{if(SB_URL&&SB_KEY&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}
+  var ADMIN=false,REMOTE=null,CONN=sb?'loading':'off';
+  var LKP='halalsafe.products',LKH='halalsafe.admin.hash',LKS='halalsafe.admin';
+  function hs(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+  function persistLocal(){try{localStorage.setItem(LKP,JSON.stringify(REMOTE||[]));}catch(e){}}
+  if(!sb){try{var lp=JSON.parse(localStorage.getItem(LKP)||'null');if(Array.isArray(lp))REMOTE=lp;}catch(e){}try{ADMIN=sessionStorage.getItem(LKS)==='1';}catch(e){}}
+
+  /* ---------- data ---------- */
+  var SAMPLES=[
+    {
+        "id": "cat001",
+        "name": "Bright Stuff Face Wash",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat002",
+        "name": "Bright Stuff for Acne Prone Skin Face Wash",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat003",
+        "name": "Bright Stuff Face Scrub",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat004",
+        "name": "Bright Stuff Face Toner",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat005",
+        "name": "Bright Stuff Face Serum",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat006",
+        "name": "Bright Stuff Moisturizing Cream",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat007",
+        "name": "Double The Moist Face Toner",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat008",
+        "name": "Water Bright Glow Gel",
+        "brand": "Emina",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat009",
+        "name": "Moistfull Essence-Collagen",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat010",
+        "name": "SoonJung pH5.5 Relief Toner",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat011",
+        "name": "UV Shield Airy Smooth Sunscreen Serum SPF 50 PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat012",
+        "name": "UV Shield Acne Calming Sunscreen Serum SPF 50 PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat013",
+        "name": "UV Shield Acne Calming Sunscreen Moisturizer SPF 35 PA+++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat014",
+        "name": "UV Shield Physical Sunscreen Serum SPF 50+ PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat015",
+        "name": "UV Shield Essential Gel Sunscreen Serum SPF 35 PA+++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat016",
+        "name": "UV Shield Aqua Fresh Sunscreen Serum SPF 50 PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat017",
+        "name": "UV Shield Tone Up Sunscreen Serum SPF 50 PA+++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat018",
+        "name": "UV Shield Active Protection Serum Sport SPF 50 PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat019",
+        "name": "UV Shield Light Matte Sun Stick SPF 50 PA++++",
+        "brand": "Wardah",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat020",
+        "name": "Sun UV Sport Hydro Electrolyte SPF50+ PA++++ Cooling Sunscreen",
+        "brand": "Vaseline",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat021",
+        "name": "Creamatte",
+        "brand": "Emina",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat022",
+        "name": "Glossy Stain 01 Autumn Bell",
+        "brand": "Emina",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat023",
+        "name": "Airy Surprise Tint 01 Y2K",
+        "brand": "Emina",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat024",
+        "name": "Dr. Mascara Fixer for Perfect Lash",
+        "brand": "ETUDE",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat025",
+        "name": "MACSTACK MASCARA - BLACK STACK",
+        "brand": "MAC",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat026",
+        "name": "LUX Soft Rose Bodywash",
+        "brand": "LUX",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat027",
+        "name": "LUX Magical Orchid Bodywash",
+        "brand": "LUX",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat028",
+        "name": "LUX Sakura Bloom Bodywash",
+        "brand": "LUX",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat029",
+        "name": "LUX Velvet Jasmine Bodywash",
+        "brand": "LUX",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat030",
+        "name": "LUX Bluebell Bodywash",
+        "brand": "LUX",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat031",
+        "name": "Amino Bond Repair Derma-Shampoo",
+        "brand": "Dove",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat032",
+        "name": "Amino Bond Repair Conditioner",
+        "brand": "Dove",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat033",
+        "name": "Ultra Shampoo Anti Ketombe Scalp Maxcharge",
+        "brand": "CLEAR MEN",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat034",
+        "name": "Creme Hair Colour Cherry Red 6.66",
+        "brand": "NYU",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat035",
+        "name": "Bubble Hair Dye Misty Brown",
+        "brand": "NYU",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat036",
+        "name": "Dreamy Bright Antiperspirant Deodorant Lotion",
+        "brand": "Rexona",
+        "category": "Body care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat037",
+        "name": "Baby Cologne Spray Fresh Green",
+        "brand": "MITU",
+        "category": "Fragrance",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat038",
+        "name": "Fix+ Alcohol-Free Multitasking Setting Spray",
+        "brand": "MAC",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat039",
+        "name": "Prep+Prime Fix+ Lavender",
+        "brand": "MAC",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat040",
+        "name": "Ginger Sugar Lip Serum 01 Plum Jam",
+        "brand": "ETUDE",
+        "category": "Lip care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat041",
+        "name": "Moistfull Emulsion-Collagen",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat042",
+        "name": "Moistfull Cream-Collagen",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat043",
+        "name": "Moistfull Cleansing Foam-Collagen",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat044",
+        "name": "Moistfull Facial Toner-Collagen",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat045",
+        "name": "B.B Deep Cleansing Foam - Baking Powder",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat046",
+        "name": "Pore Cleansing Foam - Baking Powder",
+        "brand": "ETUDE",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat047",
+        "name": "10% Niacinamide Brightening Serum",
+        "brand": "SKINTIFIC",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat048",
+        "name": "Ectoin Skin Cream Gel Moisturizer",
+        "brand": "SKINTIFIC",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat049",
+        "name": "Niacinamide Brightening Cleanser",
+        "brand": "SKINTIFIC",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat050",
+        "name": "Easy Glow Day Cream",
+        "brand": "Glad2Glow",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat051",
+        "name": "Retinol Renewal Pearl Moisturizer",
+        "brand": "Glad2Glow",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat052",
+        "name": "PDRN Niacinamide Brightening Pearl Moisturizer",
+        "brand": "Glad2Glow",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat053",
+        "name": "AHA-BHA-PHA 30 Days Miracle Toner",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat054",
+        "name": "Yuja Niacin Brightening Moisture Gel Cream",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat055",
+        "name": "Yuja Niacin 30 Days Miracle Brightening Toner",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat056",
+        "name": "Snail Truecica Miracle Toner",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat057",
+        "name": "Blackhead Green Tea Miracle Bubble Cleanser",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat058",
+        "name": "AHA-BHA-PHA 30 Days Miracle Cream",
+        "brand": "SOME BY MI",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat059",
+        "name": "Salicylic Acid Refining Pores Toner",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat060",
+        "name": "Panthenol Soothing Water Gel",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat061",
+        "name": "Vitamin C Brightening Water Gel",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat062",
+        "name": "Centella Calming Water Gel",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat063",
+        "name": "Salicylic Acid Purifying Facial Cleanser",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat064",
+        "name": "3X Acid Deep Pores Cleansing Clay Mask",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat065",
+        "name": "Niacinamide 377 VC Brightening Facial Mask",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat066",
+        "name": "7X Ceramide Repair & Soothing Facial Mask",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat067",
+        "name": "Acne Buster Salicylic Acid Drying Lotion",
+        "brand": "Dr.Leo",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat068",
+        "name": "Babylight Hydra Balance PDRN Sheet Mask",
+        "brand": "Becoming",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat069",
+        "name": "Babylight Ultra Repair PDRN Sheet Mask",
+        "brand": "Becoming",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat070",
+        "name": "Babylight Radiance Fresh PDRN Sheet Mask",
+        "brand": "Becoming",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat071",
+        "name": "B3 Amino Cream Cleanser",
+        "brand": "Becoming",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat072",
+        "name": "HA Amino Gel Cleanser",
+        "brand": "Becoming",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat073",
+        "name": "V10 Hyal Air Fit Sunscreen",
+        "brand": "SOME BY MI",
+        "category": "Sunscreen",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat074",
+        "name": "Bare Matte Ultra Cover Skin Tint C01 SPF 40 PA+++",
+        "brand": "Becoming",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat075",
+        "name": "Bare Matte Ultra Cover Skin Tint N1.5 SPF 40 PA+++",
+        "brand": "Becoming",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat076",
+        "name": "Bare Matte Ultra Cover Skin Tint NW1.5 SPF 40 PA+++",
+        "brand": "Becoming",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat077",
+        "name": "Bare Matte Ultra Cover Skin Tint W2.5 SPF 40 PA+++",
+        "brand": "Becoming",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat078",
+        "name": "Grow More Nourishing Hair Lotion",
+        "brand": "LOU",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat079",
+        "name": "Don't Cry Moisturizing Hair and Body Wash",
+        "brand": "LOU",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat080",
+        "name": "Advisor Hair & Scalp Tonic",
+        "brand": "Makarizo",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat081",
+        "name": "Advisor Hair Protection Keratin Spray",
+        "brand": "Makarizo",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat082",
+        "name": "Advisor Hair Recovery Vitamax",
+        "brand": "Makarizo",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat083",
+        "name": "Advisor Hair Repair Mask",
+        "brand": "Makarizo",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat084",
+        "name": "Advisor Dual Defense Shampoo",
+        "brand": "Makarizo",
+        "category": "Hair care",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat085",
+        "name": "Texture Experience Berry Smoothie Hair Perfume",
+        "brand": "Makarizo",
+        "category": "Fragrance",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat086",
+        "name": "Texture Experience Choco Hazelnut Hair Perfume",
+        "brand": "Makarizo",
+        "category": "Fragrance",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat087",
+        "name": "Rest Easy Gentle Calming Cream",
+        "brand": "LOU",
+        "category": "Skincare",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat088",
+        "name": "Stay On Glossy Stick – 01 Independent",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat089",
+        "name": "Stay On Glossy Stick – 02 Confident",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat090",
+        "name": "Stay On Glossy Stick – 03 Unstoppable",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat091",
+        "name": "Stay On Glossy Stick – 04 Iconic",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat092",
+        "name": "Stay On Glossy Stick – 05 Limitless",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat093",
+        "name": "Stay On Glossy Stick – 06 Fearless",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat094",
+        "name": "Stay On Glossy Stick – 07 Incredible",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat095",
+        "name": "Stay On Glossy Stick – 08 Unbreakable",
+        "brand": "HAQUHARA",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat096",
+        "name": "Bloomatte Stay Confident 2-in-1 Foundation FN1 Pearl",
+        "brand": "BARENBLISS",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    },
+    {
+        "id": "cat097",
+        "name": "Bloomatte Stay Confident 2-in-1 Foundation LW1 Ivory",
+        "brand": "BARENBLISS",
+        "category": "Makeup",
+        "catalog": 1,
+        "barcode": "",
+        "halalNo": "",
+        "halalUntil": "",
+        "bpomNo": "",
+        "ing": ""
+    }
+];
+  var D={mine:[],hist:[],favorites:[]};
+  try{var raw=localStorage.getItem(KEY);if(raw){var j=JSON.parse(raw);if(j&&j.mine)D.mine=j.mine;if(j&&j.hist)D.hist=j.hist;if(j&&Array.isArray(j.favorites))D.favorites=j.favorites;}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+  function all(){return REMOTE?REMOTE.slice():SAMPLES.slice();}
+
+  function fromRow(r){return {id:r.id,name:r.name,brand:r.brand||'',category:r.category||'',catalog:!!r.catalog,barcode:r.barcode||'',halalNo:r.halal_no||'',halalUntil:r.halal_until||'',bpomNo:r.bpom_no||'',expiry:r.expiry||'',ing:r.ing||''};}
+  function toRow(p){return {id:p.id,name:p.name,brand:p.brand||'',category:p.category||'',catalog:!!p.catalog,barcode:p.barcode||'',halal_no:p.halalNo||'',halal_until:p.halalUntil||null,bpom_no:p.bpomNo||'',expiry:p.expiry||null,ing:p.ing||''};}
+  function parseCSV(t){
+    t=String(t).replace(/^\uFEFF/,'');
+    var first=t.split(/\r?\n/)[0]||'',dl=(first.split(';').length>first.split(',').length)?';':',';
+    var rows=[],row=[],cur='',q=false;
+    for(var i=0;i<t.length;i++){var c=t[i];
+      if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+      else if(c==='"')q=true;
+      else if(c===dl){row.push(cur);cur='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(function(x){return x.trim();}))rows.push(row);row=[];}
+      else cur+=c;}
+    row.push(cur);if(row.some(function(x){return x.trim();}))rows.push(row);
+    return rows;
+  }
+  function csvProducts(text){
+    var rows=parseCSV(text);if(rows.length<2)return {items:[],skipped:0};
+    var map={id:'id',name:'name',nama:'name',brand:'brand',merek:'brand',category:'category',kategori:'category',barcode:'barcode',halalno:'halalNo',halaluntil:'halalUntil',bpomno:'bpomNo',expiry:'expiry',ing:'ing',komposisi:'ing'};
+    var cols=rows[0].map(function(h){return map[String(h).trim().toLowerCase().replace(/[\s_\-]/g,'')]||null;});
+    var items=[],skipped=0,iso=/^\d{4}-\d{2}-\d{2}$/;
+    rows.slice(1).forEach(function(r,n){
+      var o={};cols.forEach(function(k,i){if(k)o[k]=String(r[i]||'').trim();});
+      if(!o.name){skipped++;return;}
+      if(!(o.halalNo||o.bpomNo||o.barcode||o.ing||o.halalUntil||o.expiry)){skipped++;return;}
+      if(o.halalUntil&&!iso.test(o.halalUntil))o.halalUntil='';
+      if(o.expiry&&!iso.test(o.expiry))o.expiry='';
+      if(!o.id)o.id='u'+Date.now()+'-'+n;
+      o.catalog=!(o.halalNo||o.bpomNo);
+      items.push(o);
+    });
+    return {items:items,skipped:skipped};
+  }
+  function upsertLocal(d){REMOTE=REMOTE||(sb?[]:SAMPLES.slice());var i=-1;REMOTE.forEach(function(x,k){if(x.id===d.id)i=k;});if(i>-1)REMOTE[i]=d;else REMOTE.unshift(d);}
+  function loadRemote(){
+    if(!sb){CONN='off';return Promise.resolve();}
+    var out=[];
+    function page(from){return sb.from('products').select('*').order('created_at',{ascending:true}).order('id',{ascending:true}).range(from,from+999).then(function(r){if(r.error)throw r.error;out=out.concat(r.data||[]);if((r.data||[]).length===1000)return page(from+1000);});}
+    return page(0).then(function(){REMOTE=out.map(fromRow);CONN='ok';}).catch(function(){CONN='err';}).then(function(){render();});
+  }
+  function checkAdmin(){
+    if(!sb)return Promise.resolve(false);
+    return sb.auth.getSession().then(function(r){
+      var u=r.data&&r.data.session&&r.data.session.user;if(!u)return false;
+      return sb.from('admins').select('user_id').eq('user_id',u.id).maybeSingle().then(function(x){return !!x.data;});
+    }).catch(function(){return false;});
+  }
+  function connMsg(){return CONN==='err'?'<div class="msg" role="status">Basis data tidak dapat dihubungi. Menampilkan katalog bawaan.</div>':(CONN==='loading'?'<div class="msg info" role="status">Memuat data produk...</div>':'');}
+  function byId(id){var a=all();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+
+  var CRIT=[
+    [/gelatin/i,'Gelatin','Sering berasal dari sapi atau babi. Periksa sumber dan penyembelihannya.'],
+    [/collagen|kolagen/i,'Kolagen','Sering berasal dari hewan. Periksa jenis hewan dan prosesnya.'],
+    [/glycerin|glycerol|gliserin/i,'Gliserin','Bisa nabati atau hewani. Pastikan sumbernya lewat sertifikat halal.'],
+    [/carmine|cochineal|ci ?75470/i,'Carmine','Pewarna merah dari serangga cochineal. Pastikan statusnya lewat sertifikat halal.'],
+    [/^(alcohol|alcohol denat\.?|ethanol|alkohol)\b/i,'Alkohol','Dipakai sebagai pelarut. Periksa sumber dan fungsinya pada sertifikat.'],
+    [/lanolin/i,'Lanolin','Berasal dari lemak bulu domba. Periksa statusnya lewat sertifikat.'],
+    [/tallow/i,'Tallow','Lemak hewani. Periksa jenis hewan dan penyembelihannya.'],
+    [/stearic|stearate|asam stearat/i,'Stearat','Bisa nabati atau hewani. Pastikan sumbernya lewat sertifikat halal.'],
+    [/placenta|plasenta/i,'Plasenta','Berasal dari hewan. Periksa sumber dan statusnya.'],
+    [/squalene|skualen/i,'Skualen','Bisa dari hiu atau zaitun. Pastikan sumbernya.'],
+    [/keratin|elastin|shellac/i,'Bahan hewani','Bisa berasal dari hewan. Pastikan sumbernya lewat sertifikat halal.']
+  ];
+  var BAN=[
+    [/mercury|merkuri|hydrargyri|calomel/i,'Merkuri'],
+    [/hydroquinone|hidrokuinon|hidrokinon/i,'Hidrokuinon'],
+    [/retinoic acid|tretinoin|asam retinoat/i,'Asam retinoat'],
+    [/rhodamine ?b|rodamin ?b/i,'Rhodamin B']
+  ];
+  function parseIng(t){return String(t||'').split(/[,;\n]/).map(function(x){return x.trim();}).filter(Boolean);}
+  function analyze(p){
+    var list=parseIng(p.ing),crit=[],ban=[];
+    list.forEach(function(n){
+      BAN.forEach(function(r){if(r[0].test(n))ban.push([n,r[1]]);});
+      for(var i=0;i<CRIT.length;i++){if(CRIT[i][0].test(n)){crit.push([n,CRIT[i][1],CRIT[i][2]]);break;}}
+    });
+    return {list:list,crit:crit,ban:ban};
+  }
+  function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function fmt(iso){if(!iso)return '';var d=new Date(iso+'T00:00:00');return isNaN(d)?iso:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+  function daysUntil(iso){if(!iso)return null;var a=new Date(todayISO()+'T00:00:00'),b=new Date(iso+'T00:00:00');if(isNaN(b))return null;return Math.ceil((b-a)/86400000);}
+  function dateFlag(iso,label){var n=daysUntil(iso);if(n===null)return '';if(n<0)return label+' sudah lewat '+Math.abs(n)+' hari';if(n===0)return label+' berakhir hari ini';if(n<=90)return label+' tersisa '+n+' hari';return '';}
+  function isFav(id){return D.favorites.indexOf(id)>-1;}
+  function toggleFav(id){if(isFav(id))D.favorites=D.favorites.filter(function(x){return x!==id;});else D.favorites.push(id);save();}
+  function status(p){
+    var a=analyze(p),h,b;
+    if(!p.halalNo) h={s:'warn',t:'Belum tercatat',d:'Nomor sertifikat halal belum ada.'};
+    else if(p.halalUntil&&p.halalUntil<todayISO()) h={s:'bad',t:'Sertifikat sudah berakhir',d:'Berakhir '+fmt(p.halalUntil)+'. Tanyakan ke produsen apakah sudah diperpanjang.'};
+    else h={s:'warn',t:'Nomor tercatat · perlu verifikasi',d:(p.halalUntil?'Tanggal yang dicatat: '+fmt(p.halalUntil)+'. ':'Masa berlaku belum dicatat. ')+'Cocokkan nomor dan nama produk di portal BPJPH.'};
+    if(a.ban.length) b={s:'warn',t:'Kata kunci perlu ditinjau',d:'Terdeteksi kata kunci: '+a.ban.map(function(x){return x[1];}).join(', ')+'. Periksa nama INCI dan ketentuan BPOM terbaru; hasil ini bukan keputusan regulasi.'};
+    else if(!p.bpomNo) b={s:'warn',t:'Izin edar belum tercatat',d:'Nomor notifikasi BPOM belum ada.'};
+    else b={s:'warn',t:'Nomor tercatat · perlu verifikasi',d:'Nomor tersimpan di prototipe. Cocokkan nomor, nama produk, dan pendaftar di portal BPOM.'};
+    var sm;var exp=dateFlag(p.expiry,'Kedaluwarsa'),hal=dateFlag(p.halalUntil,'Sertifikat halal');
+    if(b.s==='bad') sm={s:'bad',t:'Perlu tindak lanjut',d:'Ada temuan yang memerlukan verifikasi regulasi lebih lanjut.'};
+    else if(h.s==='bad') sm={s:'bad',t:'Sertifikat halal tidak aktif',d:'Notifikasi BPOM mungkin ada, tetapi sertifikat halalnya sudah berakhir.'};
+    else if(h.s==='warn'||b.s==='warn') sm={s:'warn',t:'Perlu verifikasi resmi',d:'Nomor yang tersimpan belum membuktikan status halal atau izin edar. Cocokkan data di portal resmi.'};
+    else sm={s:'warn',t:'Perlu verifikasi resmi',d:'Data nomor tersedia, tetapi statusnya belum diverifikasi langsung oleh BPJPH dan BPOM.'};
+    if(exp&&exp.indexOf('sudah lewat')>-1)sm={s:'bad',t:'Produk sudah kedaluwarsa',d:exp+'. Jangan gunakan produk.'};else if(exp&&exp.indexOf('tersisa')>-1)sm={s:'warn',t:'Masa pakai perlu diperhatikan',d:exp+'. Periksa kembali kemasan.'};else if(hal&&hal.indexOf('sudah lewat')>-1)sm={s:'warn',t:'Sertifikat halal perlu diperbarui',d:hal+'. Verifikasi status terbaru di BPJPH.'};
+    return {h:h,b:b,sm:sm,a:a};
+  }
+  function norm(v){return String(v||'').replace(/[\s\-]+/g,'').toUpperCase();}
+  function search(q){
+    var n=norm(q),ql=String(q||'').trim().toLowerCase();
+    if(!n) return [];
+    return all().filter(function(p){
+      return norm(p.barcode)===n||norm(p.halalNo)===n||norm(p.bpomNo)===n||(ql.length>=2&&(String(p.name||'').toLowerCase().indexOf(ql)>-1||String(p.brand||'').toLowerCase().indexOf(ql)>-1));
+    });
+  }
+  function pushHist(id){
+    D.hist=D.hist.filter(function(h){return h.id!==id;});
+    D.hist.unshift({id:id,t:Date.now()});D.hist=D.hist.slice(0,40);save();
+  }
+
+  /* ---------- state ---------- */
+  var S={screen:'home',tab:'home',cur:null,code:'',draft:{},rep:{type:'noizin',note:''},res:[]};
+  var cam={stream:null,timer:null,reader:null,busy:false};
+
+  function catatBtn(){return ADMIN?'<button class="btn btn-o" data-act="cek-add">'+ic('plus')+'Catat sebagai produk</button>':'';}
+  function si(k){return '<span class="si '+(k==='ok'?'':k)+'">'+ic(k==='ok'?'check':(k==='bad'?'x':'bang'))+'</span>';}
+  function head(title,act){return '<div class="pg-head"><button class="iconbtn" data-act="'+act+'" aria-label="Kembali">'+ic('back')+'</button><h3 class="s">'+title+'</h3></div>';}
+  function row(p,sub){
+    var st=status(p);
+    return '<button class="prow" data-act="open" data-id="'+esc(p.id)+'"><span class="pi '+st.sm.s+'">'+ic('bottle')+'</span><span class="mid"><b>'+esc(p.name)+'</b><span>'+esc(sub||p.brand)+(p.catalog?' · kandidat':'')+'</span></span><span class="tags"><span class="tag '+st.h.s+'">Halal</span><span class="tag '+st.b.s+'">BPOM</span></span></button>';
+  }
+
+  /* ---------- screens ---------- */
+  function reminderHTML(){
+    var items=[];all().forEach(function(p){[['expiry','Kedaluwarsa'],['halalUntil','Sertifikat halal']].forEach(function(x){var msg=dateFlag(p[x[0]],x[1]);if(msg)items.push({p:p,msg:msg,urgent:msg.indexOf('sudah lewat')>-1||msg.indexOf('hari ini')>-1});});});
+    if(!items.length)return '<div class="empty">Belum ada pengingat. Tambahkan tanggal kedaluwarsa atau masa berlaku sertifikat pada data produk.</div>';
+    return '<div class="plist">'+items.sort(function(a,b){return (b.urgent?1:0)-(a.urgent?1:0);}).map(function(x){return '<button class="prow" data-act="open" data-id="'+esc(x.p.id)+'"><span class="pi '+(x.urgent?'bad':'warn')+'">'+ic('clock')+'</span><span class="mid"><b>'+esc(x.p.name)+'</b><span>'+esc(x.msg)+'</span></span><span class="tag '+(x.urgent?'bad':'warn')+'">Lihat</span></button>';}).join('')+'</div>';
+  }
+
+  function favHTML(){var f=D.favorites.map(function(id){return byId(id);}).filter(Boolean);return f.length?'<div class="plist">'+f.map(function(p){return row(p);}).join('')+'</div>':'<div class="empty">Belum ada produk yang disimpan ke pantauan. Buka detail produk lalu pilih Simpan ke pantauan.</div>';}
+  function vHome(){
+    var rec=D.hist.slice(0,3).map(function(h){return byId(h.id);}).filter(Boolean);
+    return '<div class="hero"><h2>Cek kosmetik sebelum membeli</h2><p>Pindai barcode di kemasan, lihat status halal dan notifikasi BPOM, lalu periksa bahannya.</p><button class="btn" data-act="go" data-v="scan">'+ic('scan')+'Pindai produk</button></div>'+
+    '<div class="quick"><button data-act="go" data-v="db">'+ic('box')+'Database produk<span>Cari kandidat produk kosmetik</span></button><button data-act="go" data-v="cek">'+ic('scan')+'Analisis bahan<span>Periksa titik kritis komposisi</span></button></div>'+
+    '<div class="db-intro"><b>Database tahap awal:</b> tersedia '+all().length+' kandidat produk untuk diaudit. Status halal dan BPOM belum diverifikasi langsung. HalalSafe belum terhubung ke API resmi.</div>'+
+    '<button class="prow" style="margin-top:10px" data-act="go" data-v="nocode"><span class="pi warn">'+ic('bang')+'</span><span class="mid"><b>Tidak ada barcode atau nomor?</b><span>Baca foto komposisi atau tempel daftar bahan</span></span></button>'+
+    '<p class="lbl">Cari produk</p>'+
+    '<input class="field" id="q" enterkeyhint="search" autocomplete="off" placeholder="Nama, barcode, nomor halal, atau nomor BPOM">'+
+    '<div id="qmsg"></div>'+
+    '<p class="lbl">Cek KLIK sebelum membeli</p>'+
+    '<div class="klik-m"><div><b>K</b><span>Kemasan</span></div><div><b>L</b><span>Label</span></div><div><b>I</b><span>Izin edar</span></div><div><b>K</b><span>Kedaluwarsa</span></div></div>'+
+    '<p class="lbl">Pantauan saya</p>'+favHTML()+
+    (ADMIN?'<p class="lbl">Pengingat produk</p>'+reminderHTML():'')+
+    '<p class="lbl">Terakhir dilihat</p>'+
+    (rec.length?'<div class="plist">'+rec.map(function(p){return row(p);}).join('')+'</div>':'<div class="empty">Belum ada. Pindai atau cari produk, lalu riwayatnya muncul di sini.</div>')+
+    '<p class="lbl">Coba dulu</p><div class="plist">'+all().slice(0,2).map(function(p){return row(p);}).join('')+'</div>';
+  }
+
+  function vDatabase(){
+    var demo=all();
+    return head('Database produk','back')+connMsg()+
+      '<p class="muted" style="margin-bottom:12px">Telusuri kandidat produk kosmetik dari berbagai kategori. Semua entri saat ini berstatus belum diverifikasi; nomor BPOM, sertifikat halal, barcode, dan komposisi belum diisi sebelum pencocokan sumber resmi.</p>'+
+      '<div class="stat-grid"><div class="stat"><b>'+demo.length+'</b><span>Kandidat produk</span></div><div class="stat"><b>0</b><span>Terverifikasi final</span></div><div class="stat"><b>2</b><span>Portal resmi</span></div></div>'+
+      '<label class="fl" for="db-q">Cari nama, merek, barcode, atau nomor</label>'+
+      '<input class="field" id="db-q" placeholder="Contoh: serum, 899..., NA..." autocomplete="off">'+
+      '<div id="db-results" class="plist">'+demo.map(function(p){return row(p);}).join('')+'</div>'+
+      '<div class="disclaimer"><b>Catatan integritas data:</b> daftar ini adalah inventarisasi kandidat berdasarkan nama produk yang perlu diperiksa. Entri bukan hasil verifikasi final. HalalSafe belum terhubung langsung ke API BPJPH atau BPOM. Jangan menafsirkan kemunculan produk di katalog sebagai bukti halal, izin edar, atau keamanan.</div>'+
+      '<p class="lbl">Portal verifikasi resmi</p>'+
+      '<a class="btn btn-o" href="https://cekhalal.halal.go.id" target="_blank" rel="noopener">Buka layanan cek halal BPJPH</a>'+
+      '<a class="btn btn-o" href="https://cekbpom.pom.go.id" target="_blank" rel="noopener">Buka layanan cek produk BPOM</a>';
+  }
+
+  function vScan(){
+    return '<h2 class="h">Pindai produk</h2>'+
+    '<div class="vf" id="vf"><div class="idle" id="idle">'+ic('scan')+'<div>Arahkan kamera ke barcode atau QR di kemasan.</div></div></div>'+
+    '<div id="scanMsg"></div>'+
+    '<button class="btn btn-p" id="camBtn" data-act="cam">'+ic('scan')+'Mulai kamera</button>'+
+    '<div class="row2"><label class="btn btn-o">'+ic('scan')+'Ambil foto<input type="file" id="f1" class="vh" accept="image/*" capture="environment"></label>'+
+    '<label class="btn btn-o">'+ic('img')+'Dari galeri<input type="file" id="f2" class="vh" accept="image/*"></label></div>'+
+    '<p class="lbl">Atau ketik nomornya</p>'+
+    '<input class="field" id="manual" enterkeyhint="search" autocomplete="off" placeholder="Barcode, nomor halal, atau nomor BPOM">'+
+    '<button class="btn btn-p" data-act="manual">Periksa</button>'+
+    '<button class="link" data-act="go" data-v="nocode">Tidak ada barcode atau nomor?</button>'+
+    '<p class="note">Foto dibaca di perangkat Anda dan tidak diunggah. Barcode di kemasan adalah nomor produk, bukan nomor sertifikat. Produk baru bisa dicatat lewat Tambah produk.</p>';
+  }
+
+  function vRes(){
+    var p=byId(S.cur);if(!p) return vHome();
+    var st=status(p),a=st.a;
+    var rows=function(arr){return arr.filter(function(x){return x[1];}).map(function(x){return '<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('');};
+    var h=
+      '<div class="scard"><div class="sch '+st.h.s+'">'+si(st.h.s)+'<div><span class="k">STATUS HALAL · BPJPH</span><b>'+st.h.t+'</b></div></div><div class="rows">'+
+      rows([['No. sertifikat',p.halalNo],['Berlaku sampai',p.halalUntil?fmt(p.halalUntil):'']])+
+      '<p>'+esc(st.h.d)+' Cocokkan di <a href="https://cekhalal.halal.go.id" target="_blank" rel="noopener">cekhalal.halal.go.id</a>.</p></div></div>';
+    var b=
+      '<div class="scard"><div class="sch '+st.b.s+'">'+si(st.b.s)+'<div><span class="k">NOTIFIKASI · BPOM</span><b>'+st.b.t+'</b></div></div><div class="rows">'+
+      rows([['No. notifikasi',p.bpomNo],['Kedaluwarsa',p.expiry?fmt(p.expiry):'']])+ 
+      '<p>'+esc(st.b.d)+' Cocokkan di <a href="https://cekbpom.pom.go.id" target="_blank" rel="noopener">cekbpom.pom.go.id</a>.</p></div></div>';
+    var ing='';
+    if(a.list.length){
+      ing='<p class="lbl">Bahan ('+a.list.length+')</p>'+
+      a.ban.map(function(x){return '<div class="ing" style="border-color:var(--warn)"><div><b>'+esc(x[0])+'</b><span class="tag warn">Perlu cek regulasi</span></div><p>Kata kunci '+esc(x[1])+' terdeteksi dalam daftar demo. Periksa nama INCI, konsentrasi, kategori produk, dan ketentuan BPOM terbaru sebelum menyimpulkan.</p></div>';}).join('')+
+      a.crit.map(function(x){return '<div class="ing"><div><b>'+esc(x[0])+'</b><span class="tag warn">Titik kritis</span></div><p>'+esc(x[2])+'</p></div>';}).join('')+
+      (!a.crit.length&&!a.ban.length?'<div class="ing"><p>Tidak ada titik kritis halal atau bahan terlarang yang dikenali dari daftar bahan.</p></div>':'')+
+      '<div class="disclaimer"><b>Catatan:</b> hasil ini merupakan penyaringan awal berbasis kata kunci, bukan keputusan halal atau keputusan BPOM. Verifikasi sumber bahan dan data resmi tetap diperlukan.</div>';
+    }else ing='<p class="lbl">Bahan</p><div class="empty">Daftar bahan belum dicatat.</div>';
+    var klik='<p class="lbl">Cek KLIK di kemasan</p>'+[['Kemasan','Utuh, segel tidak rusak'],['Label','Nama, bahan, dan produsen jelas'],['Izin edar','Nomor BPOM di kemasan sama dengan yang tercatat'],['Kedaluwarsa','Tanggal belum lewat']].map(function(k){return '<label class="chk"><input type="checkbox"><div><b>'+k[0]+'</b><span>'+k[1]+'</span></div></label>';}).join('');
+    return head('Hasil pemeriksaan','back')+
+    '<div class="prod-h"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.brand)+(p.category?' · '+esc(p.category):'')+(p.barcode?' · Barcode '+esc(p.barcode):'')+'</span>'+(p.sample?'<div style="margin-top:8px"><span class="chip">Data fiktif untuk demo</span></div>':'')+'</div>'+
+    '<div class="banner '+st.sm.s+'">'+si(st.sm.s)+'<div><b>'+st.sm.t+'</b><span class="t">'+esc(st.sm.d)+'</span></div></div>'+
+    h+b+ing+ (p.sample?'':'<button class="btn btn-o" data-act="favorite" data-id="'+esc(p.id)+'">'+(isFav(p.id)?'★ Hapus dari pantauan':'☆ Simpan ke pantauan')+'</button>')+klik+
+    '<p class="lbl">Verifikasi di portal resmi</p>'+
+    '<button class="btn btn-o" data-act="verify" data-v="bpom" data-q="'+esc(p.bpomNo||p.name)+'">Cek di BPOM</button>'+
+    '<button class="btn btn-o" data-act="verify" data-v="halal" data-q="'+esc(p.halalNo||p.name)+'">Cek di BPJPH</button>'+
+    '<div id="cpmsg"></div>'+
+    '<div style="height:14px"></div>'+
+    '<button class="btn btn-o" data-act="report-this">'+ic('flag')+'Lapor produk ini</button>'+
+    (ADMIN?'<button class="btn btn-o" data-act="edit" data-id="'+esc(p.id)+'">Ubah data produk</button><button class="btn btn-d" data-act="del" data-id="'+esc(p.id)+'">Hapus produk</button>':'');
+  }
+
+  function vUnk(){
+    return head('Hasil pindai','back')+
+    '<div class="banner warn">'+si('warn')+'<div><b>Belum ada di data Anda</b><span class="t">Nomor terbaca, tetapi produk ini belum tercatat di aplikasi.</span></div></div>'+
+    '<div class="scard"><div class="rows"><div><span>Nomor</span><b>'+esc(S.code)+'</b></div></div></div>'+
+    '<p class="lbl">Verifikasi di portal resmi</p>'+
+    '<div class="ing"><b>1. Salin dan buka portal</b><p>Nomor atau nama otomatis tersalin. Tempel di kolom pencarian portal.</p></div>'+
+    '<button class="btn btn-p" data-act="verify" data-v="bpom" data-q="'+esc(S.code)+'">Cek di BPOM</button>'+
+    '<button class="btn btn-p" data-act="verify" data-v="halal" data-q="'+esc(S.code)+'">Cek di BPJPH</button>'+
+    '<div id="cpmsg"></div>'+
+    (ADMIN?'<div class="ing"><b>2. Catat hasilnya</b><p>Salin nomor BPOM, nomor halal, dan masa berlaku dari portal, lalu simpan di sini.</p></div><button class="btn btn-o" data-act="add-code">'+ic('plus')+'Catat hasil verifikasi</button>':'')+
+    '<p class="note">Aplikasi tidak mengambil data langsung dari portal. Verifikasi dilakukan di situs resmi, hasilnya Anda catat supaya terbaca saat dipindai lagi. Buka langsung: <a href="https://cekbpom.pom.go.id" target="_blank" rel="noopener">cekbpom.pom.go.id</a> · <a href="https://cekhalal.halal.go.id" target="_blank" rel="noopener">cekhalal.halal.go.id</a></p>';
+  }
+
+  function vAdd(){
+    var d=S.draft;
+    var f=function(id,l,ph,v,extra){return '<label class="fl" for="'+id+'">'+l+'</label><input class="field" id="'+id+'" '+(extra||'')+' placeholder="'+esc(ph)+'" value="'+esc(v||'')+'">';};
+    return head(d.editId?'Ubah produk':'Tambah produk','back')+
+    '<p class="muted" style="margin-bottom:14px">Salin data dari kemasan dan dari situs resmi. Data tersimpan di basis data bersama dan tampil untuk semua pengguna.</p>'+
+    (d.info?'<div class="msg info" role="status">'+esc(d.info)+'</div>':'')+
+    '<div id="aiBox"></div>'+
+    (d.err?'<div class="msg" role="alert">'+esc(d.err)+'</div>':'')+
+    f('a-name','Nama produk *','Contoh: Bedak Tabur Melati',d.name)+
+    f('a-brand','Merek','Contoh: Melati Beauty',d.brand)+
+    f('a-cat','Kategori','Contoh: Skincare',d.category)+
+    f('a-bar','Barcode','Angka di bawah barcode',d.barcode,'inputmode="numeric"')+
+    f('a-halal','Nomor sertifikat halal','Dari kemasan atau cekhalal.halal.go.id',d.halalNo)+
+    '<label class="fl" for="a-until">Masa berlaku sertifikat halal (jika tercantum)</label><input class="field" id="a-until" type="date" value="'+esc(d.halalUntil||'')+'">'+
+    '<label class="fl" for="a-expiry">Tanggal kedaluwarsa produk</label><input class="field" id="a-expiry" type="date" value="'+esc(d.expiry||'')+'">'+
+    f('a-bpom','Nomor notifikasi BPOM','Contoh: NA18 2300 0000 (dari kemasan)',d.bpomNo)+
+    '<label class="fl" for="a-ing">Daftar bahan (pisahkan dengan koma)</label><textarea class="field" id="a-ing" placeholder="Aqua, Glycerin, Tocopherol">'+esc(d.ing||'')+'</textarea>'+
+    '<p class="sub">Salin dari tulisan INGREDIENTS di kemasan. Dipakai untuk memeriksa titik kritis halal.</p>'+
+    '<button class="btn btn-p" data-act="save">Simpan produk</button>';
+  }
+
+  function vProd(){
+    return '<h2 class="h">Produk saya</h2>'+
+    '<div class="msg info" role="status">Mode admin aktif. Perubahan tersimpan di basis data bersama dan tampil untuk semua pengguna.</div>'+connMsg()+
+    (sb?'':'<div class="msg info" role="status">Mode lokal: data tersimpan di perangkat ini saja. Isi SB_URL dan SB_KEY agar data dibagikan ke semua pengguna.</div>')+
+    '<button class="btn btn-p" data-act="go" data-v="add">'+ic('plus')+'Tambah produk</button>'+
+    '<input class="field" id="pr-q" autocomplete="off" placeholder="Cari produk untuk diubah">'+
+    '<div id="pr-list" class="plist">'+all().map(function(p){return row(p);}).join('')+'</div>'+
+    '<p class="lbl">Data</p>'+
+    '<div class="quick"><button data-act="export">'+ic('box')+'Ekspor produk<span>Unduh JSON</span></button><button data-act="import-pick">'+ic('plus')+'Impor produk<span>Unggah JSON atau CSV</span></button></div><input id="import-file" type="file" accept="application/json,.json,.csv,text/csv" hidden>'+
+    (D.mine.length&&sb?'<button class="btn btn-o" style="margin-top:10px" data-act="migrate">Unggah '+D.mine.length+' produk lokal lama</button>':'')+
+    '<button class="btn btn-o" style="margin-top:10px" data-act="logout">Keluar dari mode admin</button>';
+  }
+  function vLogin(){
+    if(sb)return head('Masuk admin','back')+'<p class="muted" style="margin-bottom:14px">Khusus pengelola produk.</p><div id="loginMsg"></div><label class="fl" for="l-email">Email</label><input class="field" id="l-email" type="email" autocomplete="username"><label class="fl" for="l-pass">Kata sandi</label><input class="field" id="l-pass" type="password" autocomplete="current-password"><button class="btn btn-p" data-act="login">Masuk</button>';
+    var first=false;try{first=!localStorage.getItem(LKH);}catch(e){}
+    return head('Masuk admin','back')+
+    '<div class="msg info" role="status">Mode lokal: kata sandi dan data produk hanya tersimpan di perangkat ini.</div><div id="loginMsg"></div>'+
+    (first?'<p class="muted" style="margin-bottom:14px">Belum ada kata sandi admin. Buat sekarang (minimal 8 karakter).</p>':'')+
+    '<label class="fl" for="l-pass">'+(first?'Buat kata sandi admin':'Kata sandi admin')+'</label><input class="field" id="l-pass" type="password" autocomplete="'+(first?'new-password':'current-password')+'">'+
+    (first?'<label class="fl" for="l-pass2">Ulangi kata sandi</label><input class="field" id="l-pass2" type="password" autocomplete="new-password">':'')+
+    '<button class="btn btn-p" data-act="login">'+(first?'Simpan dan masuk':'Masuk')+'</button>';
+  }
+
+  function vHist(){
+    var items=D.hist.map(function(h){return [byId(h.id),h.t];}).filter(function(x){return x[0];});
+    return '<h2 class="h">Riwayat</h2>'+
+    (items.length?'<div class="plist">'+items.map(function(x){return row(x[0],new Date(x[1]).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));}).join('')+'</div>'+
+      '<button class="link" style="margin-top:14px" data-act="clear">Hapus riwayat</button>':'<div class="empty">Belum ada riwayat. Pindai atau cari produk dulu.</div>');
+  }
+
+  function vRep(){
+    var T=[['noizin','Tanpa izin edar BPOM'],['halal','Klaim halal meragukan'],['bahan','Mengandung bahan terlarang'],['label','Kemasan atau label mencurigakan']];
+    var p=S.cur?byId(S.cur):null;
+    var txt='Jenis: '+(T.filter(function(t){return t[0]===S.rep.type;})[0]||T[0])[1]+'\nProduk: '+(p?p.name+' ('+p.brand+')':'-')+'\nBarcode: '+(p&&p.barcode||'-')+'\nCatatan: '+(S.rep.note||'-');
+    return head('Lapor produk','back')+
+    '<p class="muted" style="margin-bottom:14px">Aplikasi ini tidak mengirim laporan. Salin teks di bawah, lalu kirim ke BPOM atau BPJPH.</p>'+
+    '<div class="radios">'+T.map(function(t){return '<label><input type="radio" name="rt" value="'+t[0]+'" '+(S.rep.type===t[0]?'checked':'')+'>'+t[1]+'</label>';}).join('')+'</div>'+
+    '<label class="fl" for="r-note">Catatan</label><textarea class="field" id="r-note" placeholder="Apa yang meragukan dari produk ini?">'+esc(S.rep.note)+'</textarea>'+
+    '<pre class="rep" id="rep-out">'+esc(txt)+'</pre>'+
+    '<button class="btn btn-p" data-act="copy-rep">Salin laporan</button><div id="cpmsg"></div>'+
+    '<p class="lbl">Kirim ke</p>'+
+    '<div class="scard"><div class="rows"><div><span>HaloBPOM</span><b>1500533</b></div><div><span>Situs BPOM</span><b><a href="https://www.pom.go.id" target="_blank" rel="noopener">pom.go.id</a></b></div><div><span>Situs BPJPH</span><b><a href="https://halal.go.id" target="_blank" rel="noopener">halal.go.id</a></b></div></div></div>';
+  }
+
+  function ingHTML(a){
+    if(!a.list.length) return '<div class="empty">Belum ada bahan yang bisa dibaca.</div>';
+    return '<p class="lbl">Bahan ('+a.list.length+')</p>'+
+      a.ban.map(function(x){return '<div class="ing" style="border-color:var(--warn)"><div><b>'+esc(x[0])+'</b><span class="tag warn">Perlu cek regulasi</span></div><p>Kata kunci '+esc(x[1])+' terdeteksi dalam daftar demo. Periksa nama INCI, konsentrasi, kategori produk, dan ketentuan BPOM terbaru sebelum menyimpulkan.</p></div>';}).join('')+
+      a.crit.map(function(x){return '<div class="ing"><div><b>'+esc(x[0])+'</b><span class="tag warn">Titik kritis</span></div><p>'+esc(x[2])+'</p></div>';}).join('')+
+      (!a.crit.length&&!a.ban.length?'<div class="ing"><p>Tidak ada kata kunci perhatian yang dikenali oleh daftar pemeriksaan prototipe. Ini bukan bukti bahwa seluruh bahan pasti halal atau aman.</p></div>':'')+
+      '<div class="analysis-summary"><div><b>'+a.list.length+'</b><span>Bahan terbaca</span></div><div><b>'+a.crit.length+'</b><span>Titik kritis</span></div><div><b>'+a.ban.length+'</b><span>Kata kunci regulasi</span></div></div>'+
+      '<div class="disclaimer"><b>Batasan analisis:</b> pemeriksaan ini memakai pencocokan kata kunci dan basis pengetahuan demo, bukan AI ahli, uji laboratorium, penetapan halal, atau keputusan BPOM. Sumber bahan, proses produksi, kadar, dan regulasi terbaru tetap perlu diverifikasi.</div>';
+  }
+  function vNo(){
+    return head('Tanpa barcode atau nomor','back')+
+    '<div class="banner warn">'+si('warn')+'<div><b>Tidak ada nomor sama sekali adalah tanda waspada</b><span class="t">Kosmetik yang beredar resmi mencantumkan nomor notifikasi BPOM di kemasan. Kalau tidak ada, anggap produk meragukan dan jangan dipakai dulu.</span></div></div>'+
+    '<p class="lbl">Yang bisa dilakukan</p>'+
+    '<div id="aiBox"></div>'+
+    '<button class="btn btn-o" data-act="go" data-v="cek">Cek daftar bahan saja</button>'+
+    '<button class="btn btn-o" data-act="focus-q">Cari dengan nama produk</button>'+
+    '<p class="lbl">Cari di kemasan</p>'+
+    '<div class="ing"><b>Nomor notifikasi BPOM</b><p>Diawali NA, misalnya NA18 dan deretan angka. Biasanya di bagian belakang atau dasar kemasan.</p></div>'+
+    '<div class="ing"><b>Logo dan nomor halal</b><p>Logo halal Indonesia, sering dengan nomor sertifikat di dekatnya.</p></div>'+
+    '<div class="ing"><b>Daftar bahan</b><p>Tulisan INGREDIENTS atau KOMPOSISI. Foto bagian ini untuk dibaca otomatis atau diketik di Cek bahan.</p></div>'+
+    '<div class="ing"><b>Nama produsen atau importir</b><p>Produk tanpa nama dan alamat produsen sebaiknya dihindari.</p></div>'+
+    '<p class="lbl">Cek di situs resmi</p>'+
+    '<a class="btn btn-o" href="https://cekbpom.pom.go.id" target="_blank" rel="noopener">Cari nama produk di cekbpom.pom.go.id</a>'+
+    '<a class="btn btn-o" href="https://cekhalal.halal.go.id" target="_blank" rel="noopener">Cari nama produk di cekhalal.halal.go.id</a>'+
+    '<button class="btn btn-o" data-act="report-this">'+ic('flag')+'Lapor produk tanpa izin</button>';
+  }
+  function vCek(){
+    return head('Cek daftar bahan','back')+
+    '<p class="muted" style="margin-bottom:14px">Periksa komposisi dengan menempelkan teks atau memotret bagian INGREDIENTS pada kemasan.</p>'+
+    '<div class="ing"><b>Metode 1 · Foto komposisi</b><p>Foto yang fokus, terang, dan menampilkan seluruh daftar bahan. Teks akan dibaca otomatis (OCR), lalu bisa kamu koreksi.</p><label class="btn btn-o">'+ic('img')+'Pilih foto komposisi<input type="file" id="f-ing" class="vh" accept="image/*" capture="environment"></label><div id="ocrMsg" aria-live="polite"></div></div>'+
+    '<p class="lbl">Metode 2 · Input manual</p>'+
+    '<label class="fl" for="c-ing">Daftar bahan (ingredients)</label>'+
+    '<textarea class="field" id="c-ing" style="min-height:140px" placeholder="Aqua, Glycerin, Niacinamide, Tocopherol">'+esc(S.cekText||'')+'</textarea>'+
+    '<button class="btn btn-p" data-act="cek-run">Periksa bahan</button>'+
+    '<div id="cekOut">'+(S.cekText?ingHTML(analyze({ing:S.cekText}))+catatBtn():'')+'</div>'+
+    '<div class="disclaimer"><b>Catatan:</b> OCR hanya membaca teks dan dapat salah mengenali huruf. Periksa serta koreksi hasil bacaan sebelum dianalisis. Analisis bahan merupakan penyaringan awal, bukan penetapan halal atau keputusan keamanan.</div>';
+  }
+  function active(){
+    if(S.screen==='res'||S.screen==='unk') return S.tab;
+    if(S.screen==='db') return 'db';
+    if(S.screen==='add') return S.tab==='prod'?'prod':'home';
+    if(S.screen==='nocode'||S.screen==='cek') return 'home';
+    return S.screen==='rep'?S.tab:S.screen;
+  }
+  function render(){
+    if(!ADMIN&&(S.screen==='prod'||S.screen==='add')){S.screen='home';S.tab='home';}
+    var v={login:vLogin,home:vHome,scan:vScan,db:vDatabase,res:vRes,unk:vUnk,add:vAdd,prod:vProd,hist:vHist,rep:vRep,nocode:vNo,cek:vCek}[S.screen]();
+    $s.innerHTML=v;
+    $s.scrollTop=0;
+    if(document.getElementById('aiBox'))initAI();
+    var a=active();
+    var tabs=[['home','home','Beranda'],['scan','scan','Pindai'],['db','box','Database']];if(ADMIN)tabs.push(['prod','box','Produk']);tabs.push(['hist','clock','Riwayat']);
+    $t.style.gridTemplateColumns='repeat('+tabs.length+',minmax(0,1fr))';
+    var cc=document.getElementById('chipcount');if(cc)cc.textContent=ADMIN?'Mode admin':SAMPLES.length+' kandidat · belum diverifikasi';
+    $t.innerHTML=tabs.map(function(t){
+      return '<button class="'+(a===t[0]?'on':'')+'" data-act="tab" data-v="'+t[0]+'"'+(a===t[0]?' aria-current="page"':'')+'>'+ic(t[1])+t[2]+'</button>';}).join('');
+  }
+  function go(s){if(!ADMIN&&(s==='prod'||s==='add'))s='home';stopCam();if(s==='nocode')S.cur=null;S.screen=s;if(['home','scan','db','prod','hist'].indexOf(s)>-1)S.tab=s;render();}
+  function show(id){S.cur=id;pushHist(id);stopCam();S.screen='res';render();}
+  function unknown(code){stopCam();S.cur=null;S.code=code;S.screen='unk';render();}
+  function setMsg(id,t,cls){var e=document.getElementById(id);if(e)e.innerHTML=t?'<div class="msg '+(cls||'')+'" role="status">'+esc(t)+'</div>':'';}
+
+  function handleCode(code){
+    var r=search(code),box=document.getElementById('scanMsg');
+    if(r.length===1||(r.length>1&&!box))show(r[0].id);
+    else if(r.length>1){stopCam();box.innerHTML='<div class="plist" style="margin-bottom:12px">'+r.slice(0,30).map(function(p){return row(p);}).join('')+'</div>';}
+    else unknown(code);
+  }
+
+  /* ---------- scanning ---------- */
+  function stopCam(){
+    if(cam.timer){clearInterval(cam.timer);cam.timer=null;}
+    if(cam.reader){try{cam.reader.reset();}catch(e){}cam.reader=null;}
+    if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop();});cam.stream=null;}
+  }
+  function startCam(){
+    var btn=document.getElementById('camBtn');
+    if(cam.stream){stopCam();var vf0=document.getElementById('vf');if(vf0)vf0.innerHTML='<div class="idle" id="idle">'+ic('scan')+'<div>Kamera dimatikan.</div></div>';if(btn)btn.innerHTML=ic('scan')+'Mulai kamera';return;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setMsg('scanMsg','Browser ini tidak mengizinkan kamera langsung. Pakai Ambil foto atau Dari galeri.','info');return;}
+    setMsg('scanMsg','Meminta izin kamera...','info');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(stream){
+      cam.stream=stream;
+      var vf=document.getElementById('vf');
+      if(!vf){stopCam();return;}
+      vf.innerHTML='<video id="vid" playsinline muted autoplay></video><div class="frame"><i></i></div>';
+      var v=document.getElementById('vid');v.srcObject=stream;v.play&&v.play().catch(function(){});
+      if(btn)btn.innerHTML=ic('x')+'Matikan kamera';
+      setMsg('scanMsg','Arahkan ke barcode. Jaga jarak sekitar 15 cm.','info');
+      if('BarcodeDetector' in window){
+        var det=new window.BarcodeDetector();
+        cam.timer=setInterval(function(){
+          if(cam.busy||!v.videoWidth)return;cam.busy=true;
+          det.detect(v).then(function(b){cam.busy=false;if(b.length&&cam.stream)handleCode(b[0].rawValue);}).catch(function(){cam.busy=false;});
+        },350);
+      }else if(window.ZXing){
+        try{
+          cam.reader=new window.ZXing.BrowserMultiFormatReader();
+          cam.reader.decodeFromVideoElement(v,function(res){if(res&&cam.stream)handleCode(res.getText());});
+        }catch(e){setMsg('scanMsg','Pembaca barcode gagal dimuat. Pakai Ambil foto.','');}
+      }else setMsg('scanMsg','Pembaca barcode belum termuat. Periksa koneksi internet, atau pakai ketik nomor.','');
+    }).catch(function(){
+      setMsg('scanMsg','Kamera tidak bisa dibuka (izin ditolak atau tidak didukung di sini). Pakai Ambil foto atau Dari galeri.','');
+    });
+  }
+  function decodeFile(file){
+    if(!file)return;
+    setMsg('scanMsg','Membaca gambar...','info');
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var done=function(t){URL.revokeObjectURL(url);if(t)handleCode(String(t));else setMsg('scanMsg','Barcode tidak terbaca. Dekatkan, pastikan terang dan tidak buram, lalu foto lagi.','');};
+      var zx=function(){
+        try{new window.ZXing.BrowserMultiFormatReader().decodeFromImageElement(img).then(function(r){done(r.getText());}).catch(function(){done(null);});}catch(e){done(null);}
+      };
+      if('BarcodeDetector' in window){try{new window.BarcodeDetector().detect(img).then(function(b){if(b.length)done(b[0].rawValue);else zx();}).catch(zx);}catch(e){zx();}}else zx();
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);setMsg('scanMsg','File gambar tidak bisa dibuka.','');};
+    img.src=url;
+  }
+
+  /* ---------- OCR foto komposisi: Tesseract.js ---------- */
+  var OCR_LIB=null;
+  function loadOCR(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    if(OCR_LIB) return OCR_LIB;
+    OCR_LIB=new Promise(function(resolve,reject){
+      var sc=document.createElement('script');
+      sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      sc.onload=function(){window.Tesseract?resolve(window.Tesseract):reject(new Error('OCR tidak tersedia'));};
+      sc.onerror=function(){reject(new Error('Library OCR tidak dapat dimuat. Periksa koneksi internet.'));};
+      document.head.appendChild(sc);
+    });
+    return OCR_LIB;
+  }
+  function initAI(){
+    var b=document.getElementById('aiBox');
+    if(b) b.innerHTML='<p class="sub">Untuk membaca komposisi dari foto, gunakan menu Cek bahan. Foto kemasan dapat dibaca dengan OCR jika koneksi internet tersedia.</p>';
+  }
+  function aiRead(file){
+    if(!file) return;
+    var msg=function(t,c){setMsg('ocrMsg',t,c);};
+    msg('Menyiapkan pembaca teks dari foto…','info');
+    loadOCR().then(function(T){
+      msg('Membaca foto. Proses dapat memerlukan beberapa saat…','info');
+      return T.recognize(file,'eng',{logger:function(m){
+        if(m.status==='recognizing text') msg('Membaca teks: '+Math.round((m.progress||0)*100)+'%','info');
+      }});
+    }).then(function(result){
+      var text0=(result&&result.data&&result.data.text||'').replace(/[|]/g,'I').trim();
+      if(!text0){msg('Teks belum terbaca. Coba foto lebih dekat, terang, dan tidak miring.','');return;}
+      var ta=document.getElementById('c-ing');
+      if(ta){
+        var lines=text0.split(/\n+/).map(function(x){return x.replace(/^\s*(ingredients?|komposisi)\s*:?\s*/i,'').trim();}).filter(Boolean);
+        var cleaned=lines.join(' ').replace(/,\s*,+/g,', ').replace(/\s{2,}/g,' ');
+        ta.value=cleaned; S.cekText=cleaned;
+        msg('Teks berhasil dibaca. Periksa dan koreksi hasilnya, lalu tekan “Periksa bahan”.','good');
+      }else{
+        msg('Teks terbaca, tetapi kolom komposisi tidak ditemukan. Buka menu Cek bahan dan coba lagi.','info');
+      }
+    }).catch(function(err){msg(err&&err.message?err.message:'Foto tidak dapat dibaca. Coba foto lain atau gunakan input manual.','');});
+  }
+
+  /* ---------- events ---------- */
+  function readAdd(){
+    var g=function(i){var e=document.getElementById(i);return e?e.value.trim():'';};
+    return {name:g('a-name'),brand:g('a-brand'),category:g('a-cat'),barcode:g('a-bar'),halalNo:g('a-halal'),halalUntil:g('a-until'),expiry:g('a-expiry'),bpomNo:g('a-bpom'),ing:g('a-ing')};
+  }
+  function copy(text,id){
+    var ok=function(){setMsg(id,'Tersalin.','good');},no=function(){setMsg(id,'Salin manual: tekan lama teks di atas.','info');};
+    try{navigator.clipboard.writeText(text).then(ok,no);}catch(e){no();}
+  }
+  var tapN=0,tapT=0;
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.logo')&&!ADMIN){
+      var now=Date.now();tapN=(now-tapT<1500)?tapN+1:1;tapT=now;
+      if(tapN>=5){tapN=0;go('login');}
+      return;
+    }
+    var el=e.target.closest('[data-act]');if(!el)return;
+    var a=el.getAttribute('data-act'),v=el.getAttribute('data-v'),id=el.getAttribute('data-id');
+    if((a==='save'||a==='add-code'||a==='cek-add'||a==='export'||a==='import-pick'||a==='del'||a==='edit'||a==='migrate')&&!ADMIN)return;
+    if(a==='logout'){ADMIN=false;try{sessionStorage.removeItem(LKS);}catch(x){}if(sb)try{sb.auth.signOut();}catch(x){}go('home');return;}
+    if(a==='login'){
+      var em=(document.getElementById('l-email')||{}).value,pw=(document.getElementById('l-pass')||{}).value;
+      if(!sb){
+        var st=null;try{st=localStorage.getItem(LKH);}catch(x){}
+        var ok=false;
+        if(!st){var p2=(document.getElementById('l-pass2')||{}).value;if(!pw||pw.length<8){setMsg('loginMsg','Kata sandi minimal 8 karakter.','');return;}if(pw!==p2){setMsg('loginMsg','Kata sandi tidak sama.','');return;}try{localStorage.setItem(LKH,hs(pw));}catch(x){setMsg('loginMsg','Penyimpanan perangkat tidak tersedia.','');return;}ok=true;}
+        else ok=hs(pw||'')===st;
+        if(ok){ADMIN=true;try{sessionStorage.setItem(LKS,'1');}catch(x){}go('prod');}else setMsg('loginMsg','Kata sandi salah.','');
+        return;
+      }
+      if(!em||!pw){setMsg('loginMsg','Isi email dan kata sandi.','');return;}
+      setMsg('loginMsg','Memeriksa...','info');
+      sb.auth.signInWithPassword({email:em.trim(),password:pw}).then(function(r){if(r.error)throw r.error;return checkAdmin();}).then(function(ok){if(ok){ADMIN=true;go('prod');}else{sb.auth.signOut();setMsg('loginMsg','Akun ini bukan admin.','');}}).catch(function(){setMsg('loginMsg','Email atau kata sandi salah.','');});
+      return;
+    }
+    if(a==='tab'){S.draft={};go(v);}
+    else if(a==='go'){if(v==='add')S.draft={};go(v);}
+    else if(a==='open'){show(id);}
+    else if(a==='back'){
+      if(S.screen==='res'||S.screen==='unk'||S.screen==='add'||S.screen==='rep')go(S.screen==='add'&&S.tab==='prod'?'prod':(S.tab||'home'));else go('home');
+    }
+    else if(a==='cam'){startCam();}
+    else if(a==='manual'){var m=document.getElementById('manual');var q=m?m.value:'';if(!q.trim()){setMsg('scanMsg','Ketik nomornya dulu.','');return;}handleCode(q);}
+    else if(a==='add-code'){var c0=String(S.code||'').trim();S.draft=/^na\d/i.test(c0.replace(/\s+/g,''))?{bpomNo:c0}:/^id\d/i.test(c0.replace(/\s+/g,''))?{halalNo:c0}:/^[\d\s]+$/.test(c0)?{barcode:c0}:{name:c0};stopCam();S.screen='add';render();}
+    else if(a==='copy'){copy(S.code,'cpmsg');}
+    else if(a==='verify'){
+      var q=el.getAttribute('data-q')||'',u=v==='bpom'?'https://cekbpom.pom.go.id':'https://cekhalal.halal.go.id';
+      var dn=function(m,c){setMsg('cpmsg',m,c);};
+      try{navigator.clipboard.writeText(q).then(function(){dn('Tersalin: '+q+'. Tempel di kolom pencarian portal.','good');},function(){dn('Salin manual: '+q,'info');});}catch(err){dn('Salin manual: '+q,'info');}
+      window.open(u,'_blank','noopener');
+    }
+    else if(a==='save'){
+      var d=readAdd(),eid=S.draft&&S.draft.editId;
+      if(!d.name){d.err='Isi nama produk dulu.';d.editId=eid;S.draft=d;render();return;}
+      d.id=eid||'u'+Date.now();d.catalog=!(d.halalNo||d.bpomNo);
+      if(!sb){upsertLocal(d);persistLocal();S.draft={};show(d.id);return;}
+      el.disabled=true;
+      sb.from('products').upsert(toRow(d)).select().then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Tidak diizinkan. Pastikan akun Anda terdaftar sebagai admin.');upsertLocal(d);S.draft={};show(d.id);}).catch(function(err){d.err='Gagal menyimpan: '+(err&&err.message||'periksa koneksi.');d.editId=eid;S.draft=d;render();});
+    }
+    else if(a==='edit'){var p0=byId(id);if(!p0)return;S.draft={editId:p0.id,name:p0.name,brand:p0.brand,category:p0.category,barcode:p0.barcode,halalNo:p0.halalNo,halalUntil:p0.halalUntil,expiry:p0.expiry,bpomNo:p0.bpomNo,ing:p0.ing};S.screen='add';render();}
+    else if(a==='migrate'){var rows=D.mine.filter(function(p){return p&&p.id&&p.name;}).map(toRow);sb.from('products').upsert(rows).then(function(r){if(r.error){alert('Gagal: '+r.error.message);return;}D.mine=[];save();loadRemote().then(function(){alert('Produk lokal berhasil diunggah.');});});}
+    else if(a==='favorite'){toggleFav(id);render();}
+    else if(a==='export'){var blob=new Blob([JSON.stringify({app:'HalalSafe',version:4,exportedAt:new Date().toISOString(),products:all()},null,2)],{type:'application/json'});var url=URL.createObjectURL(blob);var link=document.createElement('a');link.href=url;link.download='halalsafe-cadangan-'+todayISO()+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+    else if(a==='import-pick'){var fi=document.getElementById('import-file');if(fi)fi.click();}
+    else if(a==='del'){
+      if(!window.confirm('Hapus produk ini?'))return;
+      if(!sb){REMOTE=(REMOTE||SAMPLES.slice()).filter(function(p){return p.id!==id;});D.favorites=D.favorites.filter(function(x){return x!==id;});D.hist=D.hist.filter(function(h){return h.id!==id;});save();persistLocal();go('prod');return;}
+      sb.from('products').delete().eq('id',id).select().then(function(r){
+        if(r.error||!r.data||!r.data.length){alert('Gagal menghapus: '+(r.error?r.error.message:'tidak diizinkan.'));return;}
+        REMOTE=(REMOTE||[]).filter(function(p){return p.id!==id;});D.favorites=D.favorites.filter(function(x){return x!==id;});D.hist=D.hist.filter(function(h){return h.id!==id;});save();go('prod');
+      });
+    }
+    else if(a==='clear'){D.hist=[];save();render();}
+    else if(a==='cek-run'){var ta=document.getElementById('c-ing');S.cekText=ta?ta.value.trim():'';var o=document.getElementById('cekOut');if(o)o.innerHTML=S.cekText?ingHTML(analyze({ing:S.cekText}))+catatBtn():'<div class="msg" role="status">Isi daftar bahan dulu.</div>';}
+    else if(a==='cek-add'){S.draft={ing:S.cekText||''};S.screen='add';render();}
+    else if(a==='focus-q'){go('home');var q=document.getElementById('q');if(q)q.focus({preventScroll:true});}
+    else if(a==='report-this'){S.rep={type:'noizin',note:''};S.screen='rep';render();}
+    else if(a==='copy-rep'){var o=document.getElementById('rep-out');copy(o?o.textContent:'','cpmsg');}
+  });
+  document.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='f1'||t.id==='f2'){var f=t.files&&t.files[0];t.value='';decodeFile(f);}
+    else if(t.id==='f-ing'){var fi=t.files&&t.files[0];t.value='';aiRead(fi);}
+    else if(t.id==='import-file'){var file=t.files&&t.files[0];if(file){var reader=new FileReader();reader.onload=function(){try{
+      var list,skipped=0;
+      if(/\.csv$/i.test(file.name)||/^\uFEFF?[^{\[]/.test(String(reader.result))){var cp=csvProducts(reader.result);list=cp.items;skipped=cp.skipped;}
+      else{var data=JSON.parse(reader.result);list=Array.isArray(data.products)?data.products:(Array.isArray(data.mine)?data.mine:null);if(!list)throw new Error('format');list=list.filter(function(p){return p&&p.id&&p.name;});}
+      if(!list.length){alert('Tidak ada baris terisi yang bisa diimpor.'+(skipped?' '+skipped+' baris dilewati karena kosong.':''));return;}
+      if(!sb){list.forEach(function(p){upsertLocal({id:p.id,name:p.name,brand:p.brand||'',category:p.category||'',catalog:!!p.catalog,barcode:p.barcode||'',halalNo:p.halalNo||'',halalUntil:p.halalUntil||'',bpomNo:p.bpomNo||'',expiry:p.expiry||'',ing:p.ing||''});});persistLocal();render();alert(list.length+' produk berhasil diimpor.'+(skipped?' '+skipped+' baris kosong dilewati.':''));return;}
+      sb.from('products').upsert(list.map(toRow)).then(function(r){if(r.error){alert('Gagal mengimpor: '+r.error.message);return;}loadRemote().then(function(){alert(list.length+' produk berhasil diimpor.'+(skipped?' '+skipped+' baris kosong dilewati.':''));});});
+    }catch(err){alert('File tidak dapat diimpor. Pakai template CSV atau file ekspor HalalSafe.');}};reader.readAsText(file);t.value='';}}
+    else if(t.name==='rt'){S.rep.type=t.value;var o=document.getElementById('rep-out');if(o){S.rep.type=t.value;rerepo();}}
+  });
+  function rerepo(){
+    var T={noizin:'Tanpa izin edar BPOM',halal:'Klaim halal meragukan',bahan:'Mengandung bahan terlarang',label:'Kemasan atau label mencurigakan'};
+    var p=S.cur?byId(S.cur):null,o=document.getElementById('rep-out');
+    if(o)o.textContent='Jenis: '+T[S.rep.type]+'\nProduk: '+(p?p.name+' ('+p.brand+')':'-')+'\nBarcode: '+(p&&p.barcode||'-')+'\nCatatan: '+(S.rep.note||'-');
+  }
+  document.addEventListener('input',function(e){
+    if(e.target.id==='r-note'){S.rep.note=e.target.value;rerepo();}
+    else if(e.target.id==='pr-q'){var q2=e.target.value.toLowerCase();var h2=all().filter(function(p){return [p.name,p.brand,p.category,p.barcode,p.halalNo,p.bpomNo].join(' ').toLowerCase().indexOf(q2)>-1;});var b2=document.getElementById('pr-list');if(b2)b2.innerHTML=h2.length?h2.map(function(p){return row(p);}).join(''):'<div class="empty">Tidak ada produk yang cocok.</div>';}
+    else if(e.target.id==='db-q'){var q=e.target.value.toLowerCase();var hits=all().filter(function(p){return [p.name,p.brand,p.category,p.barcode,p.halalNo,p.bpomNo].join(' ').toLowerCase().indexOf(q)>-1;});var box=document.getElementById('db-results');if(box)box.innerHTML=hits.length?hits.map(function(p){return row(p);}).join(''):'<div class="empty">Tidak ada data demo yang cocok. Coba kata kunci lain.</div>';}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    if(e.target.id==='q'){
+      e.preventDefault();var r=search(e.target.value);
+      if(!e.target.value.trim())return;
+      if(r.length===1)show(r[0].id);
+      else if(r.length>1){
+        document.getElementById('qmsg').innerHTML='<div class="plist" style="margin-bottom:6px">'+r.map(function(p){return row(p);}).join('')+'</div>';
+      }else unknown(e.target.value.trim());
+    }else if(e.target.id==='manual'){e.preventDefault();if(e.target.value.trim())handleCode(e.target.value);}
+  });
+  render();
+  checkAdmin().then(function(a){if(a){ADMIN=true;render();}});
+  loadRemote();
+})();
+</script>
+
+</body></html>
